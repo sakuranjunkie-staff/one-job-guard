@@ -73,7 +73,7 @@ uv run --with tree-sitter --with tree-sitter-bash python tests/test_bash_judge.p
 pwsh -NoProfile -File tests/test_ps_judge.ps1
 ```
 
-Bash の例が72件、PowerShell の例が40件ある。
+Bash の例が75件、PowerShell の例が44件ある。
 判定を一件でも誤れば、終了コード1で終わる。
 
 ## 使用許諾

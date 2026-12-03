@@ -98,7 +98,7 @@ function Get-InterpArgs([string]$interp, $words, $els, [int]$start) {
 
 function Test-InnerChained([string]$interp, [string]$code, [int]$depth) {
     if (@('pwsh', 'powershell') -contains $interp) {
-        if ($depth -ge $script:MaxDepth) { return $null }
+        if ($depth -ge $script:MaxDepth) { return 'pwsh -c / iex nested too deep to inspect / pwsh -c や iex の入れ子が深すぎて、中身を確かめられない' }  # what cannot be inspected is not allowed
         $r = Test-OneJob $code ($depth + 1)
         if ($r) { return "inside $interp -Command / $interp -Command の中身: $r" }
     } elseif ($script:Shells -contains $interp) {
@@ -119,19 +119,24 @@ function Test-Command($c, [int]$depth) {
     $words = @($els | ForEach-Object { Get-ElementText $_ })
     if ($words.Count -eq 0) { return $null }
     $name = Get-BaseName $words[0]
-    if (@('invoke-expression', 'iex') -contains $name -and $depth -lt $script:MaxDepth) {
-        $arg = @($els | Select-Object -Skip 1 | Where-Object { $_ -is [StringConstantExpressionAst] -or $_ -is [ExpandableStringExpressionAst] })
+    if (@('invoke-expression', 'iex') -contains $name) {
+        if ($depth -ge $script:MaxDepth) { return 'pwsh -c / iex nested too deep to inspect / pwsh -c や iex の入れ子が深すぎて、中身を確かめられない' }
+        $arg =@($els | Select-Object -Skip 1 | Where-Object { $_ -is [StringConstantExpressionAst] -or $_ -is [ExpandableStringExpressionAst] })
         foreach ($s in $arg) {
             $r = Test-OneJob ([string]$s.Value) ($depth + 1)
             if ($r) { return "inside Invoke-Expression / Invoke-Expression の中身: $r" }
         }
     }
     if (@('start-process', 'saps', 'start') -contains $name -and $words.Count -ge 2) {
-        # Start-Process pwsh -ArgumentList "-c","a; b": look at the target and its arguments together.
-        $target = Get-BaseName $words[1]
-        $argText = ($els | Select-Object -Skip 2 | ForEach-Object { $_.Extent.Text }) -join ' '
-        if ($script:Interp -contains $target -and $argText -match ';|&&|\|\||&|`n|\n') {
-            return "Start-Process hands a chained string to $target / Start-Process で $target に、つないだ中身を渡している"
+        # Look at every argument instead of relying on position, so the named form
+        # (-FilePath pwsh) is caught too. Deny if any argument is an interpreter and
+        # any argument contains a chain operator or a newline.
+        $rest = @($els | Select-Object -Skip 1)
+        $target = @($rest | Where-Object { $script:Interp -contains (Get-BaseName (Get-ElementText $_)) } | Select-Object -First 1)
+        $argText = ($rest | ForEach-Object { $_.Extent.Text }) -join ' '
+        if ($target.Count -gt 0 -and $argText -match ';|&&|\|\||&|`n|\n') {
+            $t = Get-BaseName (Get-ElementText $target[0])
+            return "Start-Process hands a chained string to $t / Start-Process で $t に、つないだ中身を渡している"
         }
     }
     foreach ($p in (Get-ProgramPositions $words)) {

@@ -1,7 +1,7 @@
 {
   "name": "one-job-guard",
   "description": "Deny Bash/PowerShell tool calls that chain several jobs (&&, ;, newlines, inline multi-line scripts), so the model runs one job per call and reads each result.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": { "name": "sakuranjunkie-staff" },
   "repository": "https://github.com/sakuranjunkie-staff/one-job-guard",
   "license": "MIT",

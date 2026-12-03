@@ -33,7 +33,12 @@ $cases = @(
     @('powershell -enc AAAA', $true),
     @('Start-Process pwsh -ArgumentList "-c","Get-Date; Get-Location"', $true),
     @('Start-Process cmd -ArgumentList "/c cd x && dir"', $true),
+    @("Start-Process -FilePath pwsh -ArgumentList '-Command','Get-Date; Get-Location'", $true),
+    # --- deny: nesting too deep to inspect ---
+    @("iex 'iex ''iex ''''iex x'''''''", $true),
     # --- allow ---
+    @("iex 'iex ''iex x'''", $false),
+    @("Start-Process -FilePath python -ArgumentList 'scripts/x.py'", $false),
     @('git status', $false),
     @('git commit -m "a && b; c"', $false),
     @("git commit -m @'${nl}fix: a; b && c${nl}'@", $false),

@@ -63,7 +63,11 @@ CASES = [
     ("pwsh -Command \"cd x; ls\"", True),
     ("pwsh -ExecutionPolicy Bypass -Command \"a; b\"", True),
     ("pwsh -EncodedCommand AAAA", True),
+    # --- deny: nesting too deep to inspect ---
+    ("eval eval eval eval ls", True),
+    ("eval eval eval bash -c ls", True),
     # --- allow ---
+    ("eval eval eval ls", False),
     ("git status", False),
     ("git commit -m \"a && b; c\"", False),
     ("git commit -m \"$(cat <<'EOF'\nmsg line\n\nmore && stuff\nEOF\n)\"", False),

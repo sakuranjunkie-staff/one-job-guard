@@ -69,7 +69,7 @@ uv run --with tree-sitter --with tree-sitter-bash python tests/test_bash_judge.p
 pwsh -NoProfile -File tests/test_ps_judge.ps1
 ```
 
-72 Bash and 40 PowerShell examples. Each script exits with 1 if any example is judged wrong.
+75 Bash and 44 PowerShell examples. Each script exits with 1 if any example is judged wrong.
 
 ## License
 

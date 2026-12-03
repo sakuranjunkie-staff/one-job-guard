@@ -69,6 +69,7 @@ MSG_LIST = "chained with && or || / && または || でつないでいる"
 MSG_MULTI = "multi-line script written inside the command / コマンドの中に複数行のスクリプトを書いている"
 MSG_STDIN = "script fed to an interpreter by heredoc or pipe / ヒアドキュメントやパイプで解釈器へスクリプトを流している"
 MSG_ENC = "-EncodedCommand cannot be inspected / 中身の読めない -EncodedCommand を撃っている"
+MSG_DEEP = "bash -c / eval nested too deep to inspect / bash -c や eval の入れ子が深すぎて、中身を確かめられない"
 
 
 def _base(word):
@@ -232,7 +233,7 @@ def _inner_chained(interp, code, depth):
     """Is the string given to bash -c / pwsh -Command / cmd /c itself chained?"""
     if interp in SHELLS:
         if depth >= _MAX_DEPTH:
-            return None
+            return MSG_DEEP  # what cannot be inspected is not allowed
         r = judge(code, depth + 1)
         return ("inside %s -c / %s -c の中身: %s" % (interp, interp, r)) if r else None
     if interp in ("pwsh", "powershell"):
@@ -248,7 +249,9 @@ def _check_command(node, src, depth):
     words = _words(node, src)
     if not words:
         return None
-    if _base(words[0]) == "eval" and depth < _MAX_DEPTH:
+    if _base(words[0]) == "eval":
+        if depth >= _MAX_DEPTH:
+            return MSG_DEEP
         r = judge(" ".join(_unquote(w) for w in words[1:]), depth + 1)
         if r:
             return "inside eval / eval の中身: " + r
