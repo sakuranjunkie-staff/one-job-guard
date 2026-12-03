@@ -1,0 +1,11 @@
+{
+  "name": "one-job-guard",
+  "owner": { "name": "sakuranjunkie-staff" },
+  "plugins": [
+    {
+      "name": "one-job-guard",
+      "source": "./plugins/one-job-guard",
+      "description": "Deny Bash/PowerShell tool calls that chain several jobs, so the model runs one job per call."
+    }
+  ]
+}

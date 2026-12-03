@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "uv run --quiet --script \"${CLAUDE_PLUGIN_ROOT}/scripts/one_job_guard.py\"", "timeout": 30 }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          { "type": "command", "command": "pwsh -NoProfile -File \"${CLAUDE_PLUGIN_ROOT}/scripts/one_job_guard.ps1\"", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}
